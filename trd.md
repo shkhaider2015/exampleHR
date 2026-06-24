@@ -398,13 +398,3 @@ src/tests/
 
 ---
 
-## 12. Alternatives Considered
-
-### 12.1 io-ts / Superstruct instead of Zod
-Zod has the largest ecosystem, best DX (`.parse()` / `.safeParse()`), and first-class TypeScript integration. io-ts is functional-style and harder to read. Superstruct is lighter but less popular.
-
-### 12.2 Playwright / Cypress for E2E
-Deferred to Phase 3. Unit + integration + component tests provide high confidence for the current scope. E2E tests add value after the UI is stable.
-
-### 12.3 Storybook for Visual Testing
-Deferred to Phase 3. Component tests with RTL validate behavior. Storybook adds visual regression testing and a component catalog, which is valuable but lower priority than correctness tests.
