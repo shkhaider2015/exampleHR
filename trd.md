@@ -314,9 +314,11 @@ addOptimisticEntry(pending) → mutation fires
 
 ---
 
-## 10. Testing Strategy (Phase 2)
+## 10. Testing Strategy
 
 ### 10.1 Framework Choice
+
+> **Running Tests**: Tests can be executed using `npm run test` (which triggers `vitest run`).
 
 | Tool | Purpose | Rationale |
 |------|---------|-----------|
@@ -357,9 +359,55 @@ src/tests/
 
 ---
 
-## 11. Trade-offs Considered
+## 11. Development Environment & Dependencies
 
-### 11.1 Zod at API Service Layer vs. Route Handler Layer
+### 11.1 System Requirements
+
+The application enforces strict Node.js versioning via `.nvmrc` and `package.json` engines. Developers must use the specified Node.js environment:
+
+- **Node.js**: `>=24.14.1`
+- Developers should run `nvm use` before starting the application or running tests.
+
+### 11.2 Core Technology Stack
+
+- **Framework**: Next.js 16, React 19
+- **State Management**: Redux Toolkit (Client State), TanStack Query (Server State)
+- **Data & API**: Axios, Zod (Runtime Type Safety)
+- **Utilities**: date-fns, react-day-picker, uuid
+- **Testing**: Vitest, React Testing Library, MSW
+- **Styling**: Tailwind CSS v4
+
+---
+
+## 12. Deployment & CI/CD Strategy
+
+### 12.1 Auto-Deployment Workflow
+
+The application employs continuous deployment to Vercel via GitHub Actions.
+
+- **Trigger**: Push to the `main` branch.
+- **Workflow Steps**:
+  1. Setup Node.js (v24) and install dependencies (`npm ci`).
+  2. Execute linting (`npm run lint`).
+  3. Execute automated testing suite (`npm run test`).
+  4. Deploy to Vercel via the `amondnet/vercel-action@v25` action if all prior steps succeed.
+- **Secrets Required**: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
+
+---
+
+## 13. Security & Compliance Strategy
+
+Given that the application is a frontend caching layer on top of an HCM, security concerns are focused on UI/Data integrity:
+
+- **API Security**: All interactions with the Mock HCM endpoints are restricted to the local network boundaries during development. In production, these will be replaced with authenticated Axios calls forwarding session tokens to the actual HCM API.
+- **Input Validation**: `Zod` schemas are strictly enforced on API responses to protect the frontend TanStack Query cache from malformed data injection.
+- **XSS Prevention**: React 19 inherently escapes dynamic content. 
+
+---
+
+## 14. Trade-offs Considered
+
+### 14.1 Zod at API Service Layer vs. Route Handler Layer
 
 | Option | Pros | Cons | Decision |
 |--------|------|------|----------|
@@ -369,7 +417,7 @@ src/tests/
 
 **Rationale**: In production, the route handlers would be replaced by real HCM calls. Validating at both layers ensures the frontend service layer is independently safe.
 
-### 11.2 Vitest vs. Jest
+### 14.2 Vitest vs. Jest
 
 | Option | Pros | Cons | Decision |
 |--------|------|------|----------|
@@ -378,7 +426,7 @@ src/tests/
 
 **Rationale**: Project already uses Tailwind/PostCSS toolchain. Vitest requires less configuration and runs significantly faster.
 
-### 11.3 MSW vs. Direct Axios Mocking
+### 14.3 MSW vs. Direct Axios Mocking
 
 | Option | Pros | Cons | Decision |
 |--------|------|------|----------|
@@ -387,7 +435,7 @@ src/tests/
 
 **Rationale**: Our Axios interceptors (error normalization, latency tracking) are critical behavior. MSW tests them. Direct mocking skips them entirely.
 
-### 11.4 Zod Types as Source of Truth vs. Companion to Manual Types
+### 14.4 Zod Types as Source of Truth vs. Companion to Manual Types
 
 | Option | Pros | Cons | Decision |
 |--------|------|------|----------|
